@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wealth Empire Tycoon — 18 Levels</title>
+<style>
+  :root {
+    --bg: #0b0f19;
+    --panel: #131a2b;
+    --panel-border: #1e293b;
+    --accent: #10b981;
+    --accent-hover: #059669;
+    --gold: #f59e0b;
+    --blue: #3b82f6;
+    --purple: #8b5cf6;
+    --red: #ef4444;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    background: linear-gradient(90deg, #0f172a, #1e293b);
+    border-bottom: 1px solid var(--panel-border);
+    padding: 14px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .brand { font-size: 1.25rem; font-weight: 800; letter-spacing: 0.5px; display: flex; align-items: center; gap: 8px; }
+  .brand span { color: var(--accent); }
+  .stats-bar { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; }
+  .stat-box {
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid var(--panel-border);
+    padding: 8px 14px;
+    border-radius: 10px;
+  }
+  .stat-label { font-size: 0.7rem; text-transform: uppercase; color: var(--muted); letter-spacing: 0.8px; }
+  .stat-val { font-size: 1.15rem; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .stat-val.gold { color: var(--gold); }
+  .stat-val.blue { color: var(--blue); }
+
+  .main-grid {
+    display: grid;
+    grid-template-columns: 320px 1fr 340px;
+    gap: 16px;
+    padding: 16px;
+    flex: 1;
+    max-width: 1500px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  @media (max-width: 1100px) {
+    .main-grid { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .card-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--panel-border);
+    padding-bottom: 8px;
+  }
+
+  /* Left Column: Active Work & Level Progress */
+  .work-btn {
+    background: linear-gradient(135deg, #10b981, #047857);
+    border: none;
+    border-radius: 14px;
+    padding: 22px 16px;
+    color: white;
+    font-size: 1.2rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(16, 185, 129, 0.25);
+    transition: transform 0.06s, filter 0.15s;
+    user-select: none;
+    text-align: center;
+  }
+  .work-btn:hover { filter: brightness(1.08); }
+  .work-btn:active { transform: scale(0.97); }
+  .work-sub { font-size: 0.85rem; font-weight: 500; opacity: 0.9; margin-top: 4px; }
+
+  .level-card {
+    background: #0f172a;
+    border: 1px solid var(--panel-border);
+    border-radius: 12px;
+    padding: 12px;
+  }
+  .level-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .level-badge {
+    background: var(--purple);
+    color: white;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+  }
+  .progress-track {
+    width: 100%;
+    height: 10px;
+    background: #1e293b;
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 8px 0;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--blue), var(--accent));
+    width: 0%;
+    transition: width 0.2s;
+  }
+  .promote-btn {
+    width: 100%;
+    padding: 10px;
+    border-radius: 8px;
+    border: none;
+    font-weight: 700;
+    cursor: pointer;
+    background: var(--gold);
+    color: #0b0f19;
+    transition: opacity 0.15s;
+  }
+  .promote-btn:disabled {
+    background: #1e293b;
+    color: var(--muted);
+    cursor: not-allowed;
+  }
+
+  /* Middle Column: 18 Venture Tiers */
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tab-btn {
+    background: #0f172a;
+    border: 1px solid var(--panel-border);
+    color: var(--muted);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .tab-btn.active { background: var(--blue); color: white; border-color: var(--blue); }
+
+  .ventures-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 70vh;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  .venture-item {
+    background: #0f172a;
+    border: 1px solid var(--panel-border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .venture-item.locked { opacity: 0.55; }
+  .venture-info h4 { font-size: 0.98rem; margin-bottom: 3px; display: flex; align-items: center; gap: 6px; }
+  .venture-tag {
+    font-size: 0.68rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: #1e293b;
+    color: var(--muted);
+  }
+  .venture-meta { font-size: 0.8rem; color: var(--muted); }
+  .venture-meta span { color: var(--accent); font-weight: 600; }
+  .buy-actions { display: flex; gap: 6px; align-items: center; }
+  .buy-btn {
+    background: var(--accent);
+    color: #052e16;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-weight: 700;
+    font-size: 0.82rem;
+    cursor: pointer;
+    min-width: 105px;
+    text-align: center;
+  }
+  .buy-btn:disabled { background: #1e293b; color: var(--muted); cursor: not-allowed; }
+  .mgr-btn {
+    background: var(--purple);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-weight: 700;
+    font-size: 0.78rem;
+    cursor: pointer;
+  }
+  .mgr-btn:disabled { background: #1e293b; color: var(--muted); cursor: not-allowed; }
+  .mgr-btn.owned { background: #1e293b; color: var(--accent); border: 1px solid var(--accent); cursor: default; }
+
+  /* Right Column: Stock Market & Upgrades */
+  .stock-locked-box {
+    background: #0f172a;
+    border: 1px dashed var(--panel-border);
+    border-radius: 12px;
+    padding: 24px 16px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .stock-card {
+    background: #0f172a;
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .stock-top { display: flex; justify-content: space-between; align-items: center; }
+  .stock-sym { font-weight: 800; font-size: 0.95rem; }
+  .stock-price { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .up { color: var(--accent); }
+  .down { color: var(--red); }
+  canvas.spark { width: 100%; height: 36px; background: #090d16; border-radius: 6px; }
+  .stock-controls { display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; color: var(--muted); }
+  .stock-btns { display: flex; gap: 6px; }
+  .s-btn {
+    border: none;
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-weight: 700;
+    font-size: 0.75rem;
+    cursor: pointer;
+  }
+  .s-buy { background: var(--accent); color: #052e16; }
+  .s-sell { background: var(--red); color: white; }
+  .s-btn:disabled { background: #1e293b; color: var(--muted); cursor: not-allowed; }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #1e293b;
+    border-left: 4px solid var(--gold);
+    padding: 12px 18px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    opacity: 0;
+    transform: translateY(15px);
+    transition: all 0.25s;
+    pointer-events: none;
+    z-index: 100;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  .footer-controls { display: flex; gap: 8px; margin-top: auto; }
+  .util-btn {
+    flex: 1;
+    background: #0f172a;
+    border: 1px solid var(--panel-border);
+    color: var(--muted);
+    padding: 7px;
+    border-radius: 8px;
+    font-size: 0.75rem;
+    cursor: pointer;
+  }
+  .util-btn:hover { color: white; border-color: var(--muted); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">💰 <span>WEALTH EMPIRE</span> TYCOON</div>
+  <div class="stats-bar">
+    <div class="stat-box">
+      <div class="stat-label">Cash Balance</div>
+      <div class="stat-val" id="cash-display">$0.00</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Passive Income</div>
+      <div class="stat-val blue" id="ips-display">$0.00 / sec</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Net Worth</div>
+      <div class="stat-val gold" id="networth-display">$0.00</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Career Level</div>
+      <div class="stat-val" id="level-display">Lv. 1 / 18</div>
+    </div>
+  </div>
+</header>
+
+<div class="main-grid">
+  <!-- Left Panel: Active Hustle & Career Ladder -->
+  <div class="card">
+    <div class="card-title">Active Hustle & Rank</div>
+
+    <button class="work-btn" id="work-btn">
+      💼 DO SHIFT WORK
+      <div class="work-sub" id="click-val-display">Earn +$1.00 per click</div>
+    </button>
+
+    <div class="level-card">
+      <div class="level-header">
+        <strong id="rank-title">Level 1: Odd Jobs</strong>
+        <span class="level-badge" id="tier-category">ENTRY LABOR</span>
+      </div>
+      <p style="font-size: 0.8rem; color: var(--muted);" id="rank-desc">
+        Mowing lawns, washing cars, and running errands for pocket change.
+      </p>
+      <div class="progress-track">
+        <div class="progress-fill" id="level-progress"></div>
+      </div>
+      <div style="font-size: 0.75rem; color: var(--muted); margin-bottom: 8px;" id="next-req-text">
+        Next Level: Earn $50 Net Worth
+      </div>
+      <button class="promote-btn" id="promote-btn" disabled>PROMOTE TO LEVEL 2</button>
+    </div>
+
+    <div class="card-title" style="margin-top: 6px;">Click & Global Boosts</div>
+    <div id="upgrades-list" style="display: flex; flex-direction: column; gap: 8px;"></div>
+
+    <div class="footer-controls">
+      <button class="util-btn" onclick="saveGame(true)">💾 Save Game</button>
+      <button class="util-btn" onclick="resetGame()">🗑️ Hard Reset</button>
+    </div>
+  </div>
+
+  <!-- Middle Panel: 18 Unlockable Levels / Ventures -->
+  <div class="card">
+    <div class="card-title">
+      <span>18-Level Wealth Ventures</span>
+      <span style="font-size: 0.75rem; color: var(--accent);" id="unlocked-count">1 / 18 Unlocked</span>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="setFilter('ALL', this)">All 18 Levels</button>
+      <button class="tab-btn" onclick="setFilter('JOBS', this)">1-4: Jobs</button>
+      <button class="tab-btn" onclick="setFilter('FREE_LABOR', this)">5-8: Free Labor</button>
+      <button class="tab-btn" onclick="setFilter('BUSINESS', this)">9-12: Business</button>
+      <button class="tab-btn" onclick="setFilter('FINANCE', this)">13-15: Finance</button>
+      <button class="tab-btn" onclick="setFilter('EMPIRE', this)">16-18: Mega Empire</button>
+    </div>
+
+    <div class="ventures-list" id="ventures-list"></div>
+  </div>
+
+  <!-- Right Panel: Live Stock Market -->
+  <div class="card">
+    <div class="card-title">
+      <span>📈 Live Stock Exchange</span>
+      <span style="font-size: 0.75rem; color: var(--gold);" id="portfolio-val">Portfolio: $0</span>
+    </div>
+
+    <div id="stock-lock-notice" class="stock-locked-box">
+      🔒 <strong>Stock Market Locked</strong><br><br>
+      Reach <strong>Level 6 (Unpaid Intern Syndicate)</strong> or <strong>$2,500 Net Worth</strong> to unlock live stock trading!
+    </div>
+
+    <div id="stocks-container" style="display: none; flex-direction: column; gap: 10px;"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const LEVELS = [
+  { id: 1,  cat: "JOBS",       tag: "Job",        name: "Paper Route & Odd Jobs",       baseCost: 10,          baseInc: 1,          mgrCost: 50,          reqNW: 0,           desc: "Delivering newspapers and mowing neighbors' lawns." },
+  { id: 2,  cat: "JOBS",       tag: "Job",        name: "Fast Food Cashier",            baseCost: 60,          baseInc: 5,          mgrCost: 250,         reqNW: 50,          desc: "Flipping burgers and working the drive-thru rush." },
+  { id: 3,  cat: "JOBS",       tag: "Job",        name: "Retail & Warehouse Shift",     baseCost: 300,         baseInc: 22,         mgrCost: 1200,        reqNW: 250,         desc: "Stocking shelves overnight for steady hourly pay." },
+  { id: 4,  cat: "JOBS",       tag: "Job",        name: "Freelance Junior Coder",       baseCost: 1200,        baseInc: 85,         mgrCost: 5000,        reqNW: 1000,        desc: "Building basic websites and fixing bugs for clients." },
+  { id: 5,  cat: "FREE_LABOR", tag: "Free Labor", name: "Neighborhood Lemonade Kids",   baseCost: 4500,        baseInc: 310,        mgrCost: 18000,       reqNW: 3500,        desc: "You supply the lemons; kids run stands for 'experience'." },
+  { id: 6,  cat: "FREE_LABOR", tag: "Free Labor", name: "Unpaid College Interns",       baseCost: 16000,       baseInc: 1050,       mgrCost: 65000,       reqNW: 12000,       desc: "Coffee runs and spreadsheets—paid strictly in college credit." },
+  { id: 7,  cat: "FREE_LABOR", tag: "Free Labor", name: "Open-Source Volunteer Army",   baseCost: 55000,       baseInc: 3600,       mgrCost: 220000,      reqNW: 42000,       desc: "Thousands of volunteers maintaining your software for free." },
+  { id: 8,  cat: "FREE_LABOR", tag: "Free Labor", name: "Crowdsourced Content Farm",    baseCost: 190000,      baseInc: 12000,      mgrCost: 750000,      reqNW: 150000,      desc: "Users generate viral videos while you keep 100% of ad revenue." },
+  { id: 9,  cat: "BUSINESS",   tag: "Business",   name: "Drop-Shipping Storefront",     baseCost: 650000,      baseInc: 40000,      mgrCost: 2600000,     reqNW: 500000,      desc: "Automated online stores shipping gadgets worldwide." },
+  { id: 10, cat: "BUSINESS",   tag: "Business",   name: "24/7 Automated Laundromats",   baseCost: 2200000,     baseInc: 135000,     mgrCost: 9000000,     reqNW: 1800000,     desc: "Coin-op wash & fold chains printing passive cash." },
+  { id: 11, cat: "BUSINESS",   tag: "Business",   name: "Regional Fast-Casual Chain",   baseCost: 8000000,     baseInc: 460000,     mgrCost: 32000000,    reqNW: 6500000,     desc: "Franchised burrito & bowl restaurants across 12 states." },
+  { id: 12, cat: "BUSINESS",   tag: "Business",   name: "Commercial Real Estate REIT",  baseCost: 30000000,    baseInc: 1650000,    mgrCost: 120000000,   reqNW: 24000000,    desc: "Skyscrapers, shopping plazas, and industrial warehouses." },
+  { id: 13, cat: "FINANCE",    tag: "Finance",    name: "Algorithmic Day-Trading Desk", baseCost: 110000000,   baseInc: 5800000,    mgrCost: 450000000,   reqNW: 90000000,    desc: "High-frequency bots skimming pennies every millisecond." },
+  { id: 14, cat: "FINANCE",    tag: "Finance",    name: "Wall Street Hedge Fund",       baseCost: 420000000,   baseInc: 21000000,   mgrCost: 1700000000,  reqNW: 350000000,   desc: "2% management fee + 20% of all billionaire profits." },
+  { id: 15, cat: "FINANCE",    tag: "Finance",    name: "Global Venture Capital Firm",  baseCost: 1600000000,  baseInc: 78000000,   mgrCost: 6500000000,  reqNW: 1300000000,  desc: "Funding unicorns early and cashing out at IPO." },
+  { id: 16, cat: "EMPIRE",     tag: "Empire",     name: "AI Cloud Mega-Corporation",    baseCost: 6500000000,  baseInc: 300000000,  mgrCost: 26000000000, reqNW: 5200000000,  desc: "Owning the data centers powering the global economy." },
+  { id: 17, cat: "EMPIRE",     tag: "Empire",     name: "Orbital Satellite Telecom",    baseCost: 28000000000, baseInc: 1250000000, mgrCost: 110000000000,reqNW: 22000000000, desc: "Beaming high-speed internet to every corner of Earth." },
+  { id: 18, cat: "EMPIRE",     tag: "Empire",     name: "Asteroid Mining Monopoly",     baseCost: 120000000000,baseInc: 5500000000, mgrCost: 500000000000,reqNW: 95000000000, desc: "Harvesting trillions in rare platinum from deep space." }
+];
+
+const UPGRADES = [
+  { id: "u1", name: "Better Work Boots", desc: "2x Click Income", cost: 40, mult: 2 },
+  { id: "u2", name: "Caffeine Overdrive", desc: "2x Click Income", cost: 400, mult: 2 },
+  { id: "u3", name: "Intern Orientation Handbook", desc: "3x Click Income", cost: 4500, mult: 3 },
+  { id: "u4", name: "Executive Golden Keyboard", desc: "5x Click Income", cost: 60000, mult: 5 },
+  { id: "u5", name: "AI Delegation Suite", desc: "10x Click Income", cost: 1200000, mult: 10 },
+  { id: "u6", name: "Quantum Market Terminal", desc: "25x Click Income", cost: 50000000, mult: 25 }
+];
+
+const STOCK_DEFS = [
+  { sym: "BLOX", name: "BlockCraft Studios", base: 25, vol: 0.08 },
+  { sym: "LEMN", name: "Lemonade Holdings", base: 110, vol: 0.12 },
+  { sym: "NTRN", name: "InternCorp Global", base: 480, vol: 0.15 },
+  { sym: "ASTR", name: "AstroMine Ventures", base: 2400, vol: 0.22 }
+];
+
+let state = {
+  cash: 0,
+  totalEarned: 0,
+  careerLevel: 1,
+  clickMult: 1,
+  boughtUpgrades: [],
+  ventures: LEVELS.map(() => ({ count: 0, manager: false })),
+  stocks: STOCK_DEFS.map(s => ({ price: s.base, shares: 0, avgCost: 0, history: Array(24).fill(s.base) })),
+  filter: "ALL"
+};
+
+function fmt(num) {
+  if (num < 1000) return "$" + num.toFixed(2);
+  const suffixes = ["", "K", "M", "B", "T", "Qa", "Qi"];
+  const tier = Math.floor(Math.log10(num) / 3);
+  if (tier >= suffixes.length) return "$" + num.toExponential(2);
+  const scaled = num / Math.pow(1000, tier);
+  return "$" + scaled.toFixed(2) + suffixes[tier];
+}
+
+function getVentureCost(idx) {
+  const base = LEVELS[idx].baseCost;
+  const count = state.ventures[idx].count;
+  return base * Math.pow(1.15, count);
+}
+
+function getPassiveIPS() {
+  let total = 0;
+  LEVELS.forEach((lvl, i) => {
+    const v = state.ventures[i];
+    if (v.count > 0 && v.manager) {
+      total += lvl.baseInc * v.count;
+    }
+  });
+  return total;
+}
+
+function getClickValue() {
+  return (1 + (state.careerLevel - 1) * 1.5) * state.clickMult * (1 + getPassiveIPS() * 0.02);
+}
+
+function getPortfolioValue() {
+  return state.stocks.reduce((sum, s) => sum + s.shares * s.price, 0);
+}
+
+function getNetWorth() {
+  return state.cash + getPortfolioValue();
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(window.toastTimer);
+  window.toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+document.getElementById("work-btn").addEventListener("click", () => {
+  const gain = getClickValue();
+  state.cash += gain;
+  state.totalEarned += gain;
+  updateUI();
+});
+
+document.getElementById("promote-btn").addEventListener("click", () => {
+  if (state.careerLevel >= LEVELS.length) return;
+  const nextLvl = LEVELS[state.careerLevel];
+  if (getNetWorth() >= nextLvl.reqNW) {
+    state.careerLevel++;
+    showToast(`🎉 Promoted to Level ${state.careerLevel}: ${nextLvl.name}!`);
+    renderVentures();
+    updateUI();
+  }
+});
+
+function buyVenture(idx) {
+  if (idx + 1 > state.careerLevel) return;
+  const cost = getVentureCost(idx);
+  if (state.cash >= cost) {
+    state.cash -= cost;
+    state.ventures[idx].count++;
+    if (!state.ventures[idx].manager) {
+      const manualGain = LEVELS[idx].baseInc;
+      state.cash += manualGain;
+      state.totalEarned += manualGain;
+    }
+    renderVentures();
+    updateUI();
+  }
+}
+
+function collectManual(idx) {
+  const v = state.ventures[idx];
+  if (v.count > 0 && !v.manager) {
+    const gain = LEVELS[idx].baseInc * v.count;
+    state.cash += gain;
+    state.totalEarned += gain;
+    updateUI();
+  }
+}
+
+function hireManager(idx) {
+  const cost = LEVELS[idx].mgrCost;
+  if (state.cash >= cost && !state.ventures[idx].manager) {
+    state.cash -= cost;
+    state.ventures[idx].manager = true;
+    showToast(`🤖 Automated ${LEVELS[idx].name}!`);
+    renderVentures();
+    updateUI();
+  }
+}
+
+function buyUpgrade(id) {
+  const upg = UPGRADES.find(u => u.id === id);
+  if (!upg || state.boughtUpgrades.includes(id)) return;
+  if (state.cash >= upg.cost) {
+    state.cash -= upg.cost;
+    state.boughtUpgrades.push(id);
+    state.clickMult *= upg.mult;
+    showToast(`⚡ Purchased ${upg.name}!`);
+    renderUpgrades();
+    updateUI();
+  }
+}
+
+function buyStock(idx, qty) {
+  const s = state.stocks[idx];
+  const maxAffordable = Math.floor(state.cash / s.price);
+  const amount = qty === "MAX" ? maxAffordable : Math.min(qty, maxAffordable);
+  if (amount <= 0) return;
+  const totalCost = amount * s.price;
+  s.avgCost = (s.avgCost * s.shares + totalCost) / (s.shares + amount);
+  s.shares += amount;
+  state.cash -= totalCost;
+  renderStocks();
+  updateUI();
+}
+
+function sellStock(idx, qty) {
+  const s = state.stocks[idx];
+  const amount = qty === "ALL" ? s.shares : Math.min(qty, s.shares);
+  if (amount <= 0) return;
+  const revenue = amount * s.price;
+  s.shares -= amount;
+  if (s.shares === 0) s.avgCost = 0;
+  state.cash += revenue;
+  state.totalEarned += revenue;
+  renderStocks();
+  updateUI();
+}
+
+function setFilter(cat, btn) {
+  state.filter = cat;
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  renderVentures();
+}
+
+function renderUpgrades() {
+  const container = document.getElementById("upgrades-list");
+  container.innerHTML = "";
+  UPGRADES.forEach(u => {
+    const owned = state.boughtUpgrades.includes(u.id);
+    const div = document.createElement("div");
+    div.className = "venture-item";
+    div.style.padding = "8px 10px";
+    div.innerHTML = `
+      <div class="venture-info">
+        <h4 style="font-size:0.85rem;">${u.name}</h4>
+        <div class="venture-meta">${u.desc}</div>
+      </div>
+      <button class="buy-btn" style="min-width:85px;padding:6px 8px;" ${owned ? "disabled" : ""} id="upg-${u.id}">
+        ${owned ? "OWNED" : fmt(u.cost)}
+      </button>
+    `;
+    container.appendChild(div);
+    if (!owned) {
+      document.getElementById(`upg-${u.id}`).onclick = () => buyUpgrade(u.id);
+    }
+  });
+}
+
+function renderVentures() {
+  const list = document.getElementById("ventures-list");
+  list.innerHTML = "";
+  LEVELS.forEach((lvl, idx) => {
+    if (state.filter !== "ALL" && lvl.cat !== state.filter) return;
+    const unlocked = idx + 1 <= state.careerLevel;
+    const v = state.ventures[idx];
+    const cost = getVentureCost(idx);
+
+    const item = document.createElement("div");
+    item.className = "venture-item" + (unlocked ? "" : " locked");
+    item.innerHTML = `
+      <div class="venture-info">
+        <h4>
+          <span class="venture-tag">Lv.${lvl.id} • ${lvl.tag}</span>
+          ${lvl.name} (${v.count})
+        </h4>
+        <div class="venture-meta">
+          ${unlocked
+            ? `${lvl.desc} • Produces <span>${fmt(lvl.baseInc * Math.max(1, v.count))}/sec</span>`
+            : `🔒 Unlock by reaching <strong>Level ${lvl.id}</strong> (${fmt(lvl.reqNW)} Net Worth)`}
+        </div>
+      </div>
+      <div class="buy-actions">
+        ${unlocked && v.count > 0 && !v.manager
+          ? `<button class="mgr-btn" style="background:var(--blue);" onclick="collectManual(${idx})">Collect</button>`
+          : ""}
+        ${unlocked
+          ? `<button class="mgr-btn ${v.manager ? "owned" : ""}" id="mgr-${idx}" onclick="hireManager(${idx})" ${v.manager ? "disabled" : ""}>
+              ${v.manager ? "✓ Auto" : "Auto: " + fmt(lvl.mgrCost)}
+             </button>
+             <button class="buy-btn" id="buy-${idx}" onclick="buyVenture(${idx})">
+              Buy: ${fmt(cost)}
+             </button>`
+          : ""}
+      </div>
+    `;
+    list.appendChild(item);
+  });
+  document.getElementById("unlocked-count").textContent = `${state.careerLevel} / 18 Unlocked`;
+}
+
+function renderStocks() {
+  const unlocked = state.careerLevel >= 6 || getNetWorth() >= 2500;
+  document.getElementById("stock-lock-notice").style.display = unlocked ? "none" : "block";
+  const container = document.getElementById("stocks-container");
+  container.style.display = unlocked ? "flex" : "none";
+  if (!unlocked) return;
+
+  container.innerHTML = "";
+  STOCK_DEFS.forEach((def, idx) => {
+    const s = state.stocks[idx];
+    const prev = s.history[s.history.length - 2] || s.price;
+    const diffPct = ((s.price - prev) / prev) * 100;
+    const isUp = diffPct >= 0;
+
+    const card = document.createElement("div");
+    card.className = "stock-card";
+    card.innerHTML = `
+      <div class="stock-top">
+        <div>
+          <span class="stock-sym">${def.sym}</span>
+          <span style="font-size:0.75rem;color:var(--muted);margin-left:4px;">${def.name}</span>
+        </div>
+        <div class="stock-price ${isUp ? "up" : "down"}">
+          ${fmt(s.price)} (${isUp ? "+" : ""}${diffPct.toFixed(1)}%)
+        </div>
+      </div>
+      <canvas class="spark" id="spark-${idx}" width="280" height="36"></canvas>
+      <div class="stock-controls">
+        <span>Shares: <strong>${s.shares}</strong> ${s.shares > 0 ? `(Avg ${fmt(s.avgCost)})` : ""}</span>
+        <div class="stock-btns">
+          <button class="s-btn s-buy" onclick="buyStock(${idx}, 1)" ${state.cash < s.price ? "disabled" : ""}>+1</button>
+          <button class="s-btn s-buy" onclick="buyStock(${idx}, 'MAX')" ${state.cash < s.price ? "disabled" : ""}>Max</button>
+          <button class="s-btn s-sell" onclick="sellStock(${idx}, 1)" ${s.shares < 1 ? "disabled" : ""}>-1</button>
+          <button class="s-btn s-sell" onclick="sellStock(${idx}, 'ALL')" ${s.shares < 1 ? "disabled" : ""}>All</button>
+        </div>
+      </div>
+    `;
+    container.appendChild(card);
+    drawSparkline(`spark-${idx}`, s.history, isUp ? "#10b981" : "#ef4444");
+  });
+}
+
+function drawSparkline(canvasId, data, color) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+  const min = Math.min(...data);
+  const max = Math.max(...data);
+  const range = max - min || 1;
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  data.forEach((val, i) => {
+    const x = (i / (data.length - 1)) * (w - 8) + 4;
+    const y = h - 4 - ((val - min) / range) * (h - 8);
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+}
+
+function updateUI() {
+  const ips = getPassiveIPS();
+  const nw = getNetWorth();
+  const curLvl = LEVELS[state.careerLevel - 1];
+
+  document.getElementById("cash-display").textContent = fmt(state.cash);
+  document.getElementById("ips-display").textContent = fmt(ips) + " / sec";
+  document.getElementById("networth-display").textContent = fmt(nw);
+  document.getElementById("level-display").textContent = `Lv. ${state.careerLevel} / 18`;
+  document.getElementById("click-val-display").textContent = `Earn +${fmt(getClickValue())} per click`;
+  document.getElementById("portfolio-val").textContent = `Portfolio: ${fmt(getPortfolioValue())}`;
+
+  document.getElementById("rank-title").textContent = `Level ${curLvl.id}: ${curLvl.name}`;
+  document.getElementById("tier-category").textContent = curLvl.tag.toUpperCase();
+  document.getElementById("rank-desc").textContent = curLvl.desc;
+
+  const promoteBtn = document.getElementById("promote-btn");
+  if (state.careerLevel < LEVELS.length) {
+    const nextLvl = LEVELS[state.careerLevel];
+    const pct = Math.min(100, (nw / nextLvl.reqNW) * 100);
+    document.getElementById("level-progress").style.width = pct + "%";
+    document.getElementById("next-req-text").textContent = `Next: Level ${nextLvl.id} (${fmt(nextLvl.reqNW)} Net Worth)`;
+    promoteBtn.disabled = nw < nextLvl.reqNW;
+    promoteBtn.textContent = nw >= nextLvl.reqNW ? `PROMOTE TO LEVEL ${nextLvl.id}!` : `LOCKED (${pct.toFixed(0)}%)`;
+  } else {
+    document.getElementById("level-progress").style.width = "100%";
+    document.getElementById("next-req-text").textContent = "MAX LEVEL REACHED — MASTER OF THE UNIVERSE";
+    promoteBtn.disabled = true;
+    promoteBtn.textContent = "MAX LEVEL (18/18)";
+  }
+
+  LEVELS.forEach((lvl, idx) => {
+    const buyBtn = document.getElementById(`buy-${idx}`);
+    if (buyBtn) buyBtn.disabled = state.cash < getVentureCost(idx);
+    const mgrBtn = document.getElementById(`mgr-${idx}`);
+    if (mgrBtn && !state.ventures[idx].manager) mgrBtn.disabled = state.cash < lvl.mgrCost;
+  });
+
+  UPGRADES.forEach(u => {
+    const btn = document.getElementById(`upg-${u.id}`);
+    if (btn && !state.boughtUpgrades.includes(u.id)) btn.disabled = state.cash < u.cost;
+  });
+}
+
+// Game Loop (10 ticks per second)
+setInterval(() => {
+  const ips = getPassiveIPS();
+  if (ips > 0) {
+    const gain = ips / 10;
+    state.cash += gain;
+    state.totalEarned += gain;
+  }
+  updateUI();
+}, 100);
+
+// Stock Market Tick (every 2.5 seconds)
+setInterval(() => {
+  STOCK_DEFS.forEach((def, idx) => {
+    const s = state.stocks[idx];
+    const change = (Math.random() - 0.48) * def.vol;
+    s.price = Math.max(def.base * 0.2, s.price * (1 + change));
+    s.history.push(s.price);
+    if (s.history.length > 24) s.history.shift();
+  });
+  renderStocks();
+}, 2500);
+
+function saveGame(notify = false) {
+  localStorage.setItem("wealth_empire_save_v1", JSON.stringify(state));
+  if (notify) showToast("💾 Progress saved to browser!");
+}
+
+function loadGame() {
+  const raw = localStorage.getItem("wealth_empire_save_v1");
+  if (!raw) return;
+  try {
+    const saved = JSON.parse(raw);
+    if (saved && typeof saved.cash === "number") {
+      state = { ...state, ...saved };
+    }
+  } catch (e) {}
+}
+
+function resetGame() {
+  if (confirm("Reset all 18 levels of progress and start over?")) {
+    localStorage.removeItem("wealth_empire_save_v1");
+    location.reload();
+  }
+}
+
+setInterval(() => saveGame(false), 15000);
+
+loadGame();
+renderUpgrades();
+renderVentures();
+renderStocks();
+updateUI();
+</script>
+</body>
+</html>
