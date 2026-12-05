@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wealth Empire Tycoon: Social Ladder Edition</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel-alt: #273549;
+    --accent: #10b981;
+    --accent-hover: #059669;
+    --gold: #f59e0b;
+    --purple: #a855f7;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --danger: #ef4444;
+    --border: #334155;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+  .container { max-width: 1120px; margin: 0 auto; }
+  header {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 18px 22px; display: flex; flex-wrap: wrap; justify-content: space-between;
+    align-items: center; gap: 16px; margin-bottom: 18px;
+  }
+  .title-box h1 { margin: 0 0 4px 0; font-size: 1.5rem; color: var(--gold); }
+  .status-badge {
+    display: inline-block; background: rgba(168, 85, 247, 0.2); border: 1px solid var(--purple);
+    color: #e9d5ff; padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: 0.88rem;
+  }
+  .stats-bar { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; }
+  .stat { background: var(--bg); padding: 10px 16px; border-radius: 10px; border: 1px solid var(--border); }
+  .stat-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .stat-val { font-size: 1.25rem; font-weight: 800; color: var(--accent); }
+  .stat-val.gold { color: var(--gold); }
+
+  .top-actions {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 18px;
+  }
+  @media (max-width: 760px) { .top-actions { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px;
+  }
+  .hustle-btn {
+    width: 100%; padding: 18px; font-size: 1.15rem; font-weight: 800; border: none;
+    border-radius: 12px; background: linear-gradient(135deg, #10b981, #059669); color: #fff;
+    cursor: pointer; transition: transform 0.06s ease, filter 0.15s;
+  }
+  .hustle-btn:hover { filter: brightness(1.08); }
+  .hustle-btn:active { transform: scale(0.98); }
+
+  .rank-progress-wrap { margin-top: 12px; }
+  .progress-bar {
+    width: 100%; height: 12px; background: var(--bg); border-radius: 999px;
+    overflow: hidden; border: 1px solid var(--border); margin-top: 6px;
+  }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--purple), var(--gold)); width: 0%; transition: width 0.25s; }
+
+  .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .tab-btn {
+    background: var(--panel); color: var(--muted); border: 1px solid var(--border);
+    padding: 10px 18px; border-radius: 10px; font-weight: 700; cursor: pointer;
+  }
+  .tab-btn.active { background: var(--accent); color: #052e16; border-color: var(--accent); }
+
+  .grid-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px; }
+  .venture-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 15px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+  }
+  .venture-card.locked { opacity: 0.55; }
+  .v-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .v-title { font-weight: 800; font-size: 1.05rem; }
+  .v-rank-tag { font-size: 0.72rem; background: var(--panel-alt); color: #cbd5e1; padding: 3px 8px; border-radius: 6px; }
+  .v-meta { font-size: 0.86rem; color: var(--muted); }
+  .v-actions { display: flex; gap: 8px; margin-top: 4px; }
+  button.buy-btn {
+    flex: 1; padding: 9px 10px; border: none; border-radius: 8px; font-weight: 700;
+    background: var(--accent); color: #052e16; cursor: pointer;
+  }
+  button.mgr-btn {
+    padding: 9px 10px; border: 1px solid var(--gold); border-radius: 8px; font-weight: 700;
+    background: rgba(245, 158, 11, 0.14); color: var(--gold); cursor: pointer;
+  }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .stock-row {
+    background: var(--panel-alt); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 14px; display: flex; flex-wrap: wrap; justify-content: space-between;
+    align-items: center; gap: 10px; margin-bottom: 10px;
+  }
+  .stock-btns button {
+    padding: 7px 12px; border: none; border-radius: 7px; font-weight: 700; cursor: pointer; margin-left: 6px;
+  }
+  .btn-buy { background: var(--accent); color: #052e16; }
+  .btn-sell { background: var(--danger); color: #fff; }
+  .ladder-item {
+    display: flex; justify-content: space-between; align-items: center; padding: 10px 14px;
+    border-radius: 10px; background: var(--panel-alt); margin-bottom: 8px; border: 1px solid var(--border);
+  }
+  .ladder-item.current { border-color: var(--gold); background: rgba(245, 158, 11, 0.12); }
+  .ladder-item.unlocked { border-color: var(--accent); }
+  .hidden { display: none; }
+  .footer-bar { margin-top: 24px; text-align: right; }
+  .reset-btn { background: transparent; color: var(--muted); border: 1px solid var(--border); padding: 6px 12px; border-radius: 8px; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="title-box">
+      <h1>Wealth Empire Tycoon</h1>
+      <div>Current Social Status: <span class="status-badge" id="statusBadge">Peasant / Serf</span></div>
+    </div>
+    <div class="stats-bar">
+      <div class="stat">
+        <div class="stat-label">Treasury</div>
+        <div class="stat-val" id="cashDisplay">$0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Passive Income</div>
+        <div class="stat-val gold" id="ppsDisplay">$0 / sec</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Lifetime Wealth</div>
+        <div class="stat-val" id="lifetimeDisplay">$0</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="top-actions">
+    <div class="card">
+      <button class="hustle-btn" id="hustleBtn">Work &amp; Hustle (+$1)</button>
+      <div style="margin-top:10px; display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:0.88rem; color:var(--muted);">Click Power: <strong id="clickValDisplay" style="color:var(--text);">$1</strong></span>
+        <button class="mgr-btn" id="upgradeClickBtn">Upgrade Tools ($25)</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong>Social Status Ascension</strong>
+        <span id="nextRankLabel" style="font-size:0.85rem; color:var(--gold);">Next: Apprentice ($100)</span>
+      </div>
+      <p id="rankPerkDesc" style="margin:8px 0; font-size:0.86rem; color:var(--muted);">
+        Status Perk: 1.0x Global Income Multiplier
+      </p>
+      <div class="rank-progress-wrap">
+        <div class="progress-bar"><div class="progress-fill" id="rankProgressFill"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="ventures">18 Career &amp; Empire Levels</button>
+    <button class="tab-btn" data-tab="ladder">Social Status Hierarchy</button>
+    <button class="tab-btn" data-tab="stocks">Royal &amp; Modern Stock Exchange</button>
+  </div>
+
+  <div id="tab-ventures" class="tab-content">
+    <div class="grid-list" id="venturesGrid"></div>
+  </div>
+
+  <div id="tab-ladder" class="tab-content hidden">
+    <div class="card">
+      <h3 style="margin-top:0;">Historical &amp; Modern Social Status Ranks</h3>
+      <p style="color:var(--muted); font-size:0.9rem;">Your lifetime wealth automatically elevates your social status, unlocking new ventures and multiplying all income.</p>
+      <div id="ladderList"></div>
+    </div>
+  </div>
+
+  <div id="tab-stocks" class="tab-content hidden">
+    <div class="card" id="stocksContainer"></div>
+  </div>
+
+  <div class="footer-bar">
+    <button class="reset-btn" id="resetSaveBtn">Reset Save Data</button>
+  </div>
+</div>
+
+<script>
+const SOCIAL_RANKS = [
+  { name: "Serf / Bonded Laborer", minWealth: 0, mult: 1.0, perk: "Starting tier. Basic manual labor unlocked." },
+  { name: "Apprentice", minWealth: 150, mult: 1.15, perk: "+15% all income. Unlocks trade workshops." },
+  { name: "Free Citizen & Artisan", minWealth: 1200, mult: 1.35, perk: "+35% all income. Unlocks guild crafts & shops." },
+  { name: "Temple Priest / Cleric", minWealth: 8500, mult: 1.65, perk: "+65% all income. Unlocks tithes & monastery scriptoriums." },
+  { name: "Merchant Guildmaster", minWealth: 55000, mult: 2.1, perk: "2.1x all income. Unlocks trade caravans & Stock Exchange." },
+  { name: "Feudal Knight / Baron", minWealth: 350000, mult: 2.75, perk: "2.75x all income. Unlocks manor estates & tax collection." },
+  { name: "High Bishop / Cardinal", minWealth: 2200000, mult: 3.6, perk: "3.6x all income. Unlocks cathedral endowments." },
+  { name: "Duke / Royal Governor", minWealth: 15000000, mult: 4.8, perk: "4.8x all income. Unlocks royal mints & colonial fleets." },
+  { name: "Industrial Magnate", minWealth: 120000000, mult: 6.5, perk: "6.5x all income. Unlocks factories, railroads & banks." },
+  { name: "Sovereign Monarch / Emperor", minWealth: 1500000000, mult: 9.0, perk: "9.0x all income. Unlocks central banks & orbital empires." }
+];
+
+const VENTURES = [
+  { id: 1, name: "Field & Quarry Labor", rankReq: 0, baseCost: 15, baseIncome: 1, mgrCost: 100 },
+  { id: 2, name: "Unpaid Workshop Apprentices", rankReq: 1, baseCost: 85, baseIncome: 5, mgrCost: 500 },
+  { id: 3, name: "Street Market Stall", rankReq: 1, baseCost: 400, baseIncome: 22, mgrCost: 2200 },
+  { id: 4, name: "Artisan Blacksmith Forge", rankReq: 2, baseCost: 1800, baseIncome: 90, mgrCost: 9000 },
+  { id: 5, name: "Parish Shrine & Tithes", rankReq: 3, baseCost: 7500, baseIncome: 340, mgrCost: 35000 },
+  { id: 6, name: "Monastery Scriptorium", rankReq: 3, baseCost: 30000, baseIncome: 1250, mgrCost: 140000 },
+  { id: 7, name: "Silk & Spice Caravan", rankReq: 4, baseCost: 120000, baseIncome: 4600, mgrCost: 550000 },
+  { id: 8, name: "Merchant Banking House", rankReq: 4, baseCost: 480000, baseIncome: 17000, mgrCost: 2200000 },
+  { id: 9, name: "Feudal Manor & Farms", rankReq: 5, baseCost: 1900000, baseIncome: 62000, mgrCost: 8500000 },
+  { id: 10, name: "Baronial Toll & Tax Keep", rankReq: 5, baseCost: 7500000, baseIncome: 230000, mgrCost: 32000000 },
+  { id: 11, name: "Grand Cathedral Treasury", rankReq: 6, baseCost: 28000000, baseIncome: 820000, mgrCost: 120000000 },
+  { id: 12, name: "Royal Mint & Treasury", rankReq: 7, baseCost: 110000000, baseIncome: 3000000, mgrCost: 480000000 },
+  { id: 13, name: "East Ocean Trade Armada", rankReq: 7, baseCost: 420000000, baseIncome: 11000000, mgrCost: 1800000000 },
+  { id: 14, name: "Steam & Steel Foundry", rankReq: 8, baseCost: 1600000000, baseIncome: 40000000, mgrCost: 7000000000 },
+  { id: 15, name: "Transcontinental Railroad", rankReq: 8, baseCost: 6200000000, baseIncome: 145000000, mgrCost: 26000000000 },
+  { id: 16, name: "Global Venture Hedge Fund", rankReq: 8, baseCost: 24000000000, baseIncome: 520000000, mgrCost: 100000000000 },
+  { id: 17, name: "Imperial Sovereign Reserve", rankReq: 9, baseCost: 95000000000, baseIncome: 1900000000, mgrCost: 400000000000 },
+  { id: 18, name: "Orbital Asteroid Mining Fleet", rankReq: 9, baseCost: 380000000000, baseIncome: 7200000000, mgrCost: 1500000000000 }
+];
+
+const STOCKS = [
+  { sym: "GLD", name: "Royal Gold Bullion", price: 120, shares: 0 },
+  { sym: "SPC", name: "East Spice Company", price: 450, shares: 0 },
+  { sym: "RLW", name: "Iron Rail Syndicate", price: 1800, shares: 0 },
+  { sym: "ORB", name: "Aether & Space Corp", price: 9500, shares: 0 }
+];
+
+let state = {
+  cash: 0,
+  lifetime: 0,
+  clickLevel: 1,
+  ventures: {},
+  stocks: { GLD: 0, SPC: 0, RLW: 0, ORB: 0 }
+};
+
+VENTURES.forEach(v => { state.ventures[v.id] = { count: 0, manager: false }; });
+
+function loadSave() {
+  try {
+    const raw = localStorage.getItem("wealth_empire_social_v1");
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      state = { ...state, ...parsed };
+      VENTURES.forEach(v => {
+        if (!state.ventures[v.id]) state.ventures[v.id] = { count: 0, manager: false };
+      });
+    }
+  } catch (e) {}
+}
+
+function saveGame() {
+  try { localStorage.setItem("wealth_empire_social_v1", JSON.stringify(state)); } catch (e) {}
+}
+
+function fmt(n) {
+  if (n < 1000) return "$" + Math.floor(n).toLocaleString();
+  const units = ["K", "M", "B", "T", "Qa", "Qi"];
+  let u = -1;
+  let val = n;
+  while (val >= 1000 && u < units.length - 1) { val /= 1000; u++; }
+  return "$" + val.toFixed(2) + units[u];
+}
+
+function getCurrentRankIndex() {
+  let idx = 0;
+  for (let i = 0; i < SOCIAL_RANKS.length; i++) {
+    if (state.lifetime >= SOCIAL_RANKS[i].minWealth) idx = i;
+  }
+  return idx;
+}
+
+function getVentureCost(v) {
+  return Math.floor(v.baseCost * Math.pow(1.15, state.ventures[v.id].count));
+}
+
+function getClickUpgradeCost() {
+  return Math.floor(25 * Math.pow(1.65, state.clickLevel - 1));
+}
+
+function getClickValue() {
+  const rank = SOCIAL_RANKS[getCurrentRankIndex()];
+  return Math.max(1, Math.floor(state.clickLevel * Math.pow(1.25, state.clickLevel - 1) * rank.mult));
+}
+
+function getPassiveIncome() {
+  const rank = SOCIAL_RANKS[getCurrentRankIndex()];
+  let total = 0;
+  VENTURES.forEach(v => {
+    const owned = state.ventures[v.id];
+    if (owned.count > 0) {
+      total += v.baseIncome * owned.count * (owned.manager ? 2 : 1);
+    }
+  });
+  return total * rank.mult;
+}
+
+function addCash(amount) {
+  state.cash += amount;
+  state.lifetime += amount;
+}
+
+document.getElementById("hustleBtn").addEventListener("click", () => {
+  addCash(getClickValue());
+  render();
+});
+
+document.getElementById("upgradeClickBtn").addEventListener("click", () => {
+  const cost = getClickUpgradeCost();
+  if (state.cash >= cost) {
+    state.cash -= cost;
+    state.clickLevel++;
+    render();
+  }
+});
+
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-content").forEach(c => c.classList.add("hidden"));
+    btn.classList.add("active");
+    document.getElementById("tab-" + btn.dataset.tab).classList.remove("hidden");
+    render();
+  });
+});
+
+document.getElementById("resetSaveBtn").addEventListener("click", () => {
+  if (confirm("Reset all progress and social rank?")) {
+    localStorage.removeItem("wealth_empire_social_v1");
+    location.reload();
+  }
+});
+
+function renderVentures() {
+  const grid = document.getElementById("venturesGrid");
+  const rankIdx = getCurrentRankIndex();
+  const rankMult = SOCIAL_RANKS[rankIdx].mult;
+  grid.innerHTML = "";
+
+  VENTURES.forEach(v => {
+    const unlocked = rankIdx >= v.rankReq;
+    const owned = state.ventures[v.id];
+    const cost = getVentureCost(v);
+    const eachIncome = v.baseIncome * (owned.manager ? 2 : 1) * rankMult;
+
+    const card = document.createElement("div");
+    card.className = "venture-card" + (unlocked ? "" : " locked");
+    card.innerHTML = `
+      <div>
+        <div class="v-head">
+          <div class="v-title">#${v.id} ${v.name}</div>
+          <span class="v-rank-tag">${unlocked ? "Owned: " + owned.count : "Requires: " + SOCIAL_RANKS[v.rankReq].name}</span>
+        </div>
+        <div class="v-meta" style="margin-top:6px;">
+          Produces: <strong>${fmt(eachIncome)}/sec</strong> each ${owned.manager ? "(2x Overseer)" : ""}
+        </div>
+      </div>
+      <div class="v-actions">
+        <button class="buy-btn" ${(!unlocked || state.cash < cost) ? "disabled" : ""} data-buy="${v.id}">
+          Buy (${fmt(cost)})
+        </button>
+        <button class="mgr-btn" ${(!unlocked || owned.manager || owned.count === 0 || state.cash < v.mgrCost) ? "disabled" : ""} data-mgr="${v.id}">
+          ${owned.manager ? "2x Active" : "Overseer (" + fmt(v.mgrCost) + ")"}
+        </button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+
+  grid.querySelectorAll("[data-buy]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const v = VENTURES.find(x => x.id === Number(btn.dataset.buy));
+      const cost = getVentureCost(v);
+      if (state.cash >= cost) {
+        state.cash -= cost;
+        state.ventures[v.id].count++;
+        render();
+      }
+    });
+  });
+
+  grid.querySelectorAll("[data-mgr]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const v = VENTURES.find(x => x.id === Number(btn.dataset.mgr));
+      if (!state.ventures[v.id].manager && state.cash >= v.mgrCost) {
+        state.cash -= v.mgrCost;
+        state.ventures[v.id].manager = true;
+        render();
+      }
+    });
+  });
+}
+
+function renderLadder() {
+  const list = document.getElementById("ladderList");
+  const curIdx = getCurrentRankIndex();
+  list.innerHTML = "";
+  SOCIAL_RANKS.forEach((r, i) => {
+    const div = document.createElement("div");
+    div.className = "ladder-item" + (i === curIdx ? " current" : (i < curIdx ? " unlocked" : ""));
+    div.innerHTML = `
+      <div>
+        <strong>${i + 1}. ${r.name}</strong>
+        <div style="font-size:0.84rem; color:var(--muted);">${r.perk}</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-weight:700; color:${i <= curIdx ? "var(--accent)" : "var(--gold)"};">
+          ${i === curIdx ? "CURRENT RANK" : (i < curIdx ? "UNLOCKED" : fmt(r.minWealth))}
+        </div>
+      </div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+function renderStocks() {
+  const container = document.getElementById("stocksContainer");
+  const curIdx = getCurrentRankIndex();
+  if (curIdx < 4) {
+    container.innerHTML = `<h3 style="margin-top:0;">Stock Exchange Locked</h3>
+      <p style="color:var(--muted);">Reach <strong>Merchant Guildmaster</strong> (${fmt(SOCIAL_RANKS[4].minWealth)} Lifetime Wealth) to unlock market trading.</p>`;
+    return;
+  }
+  container.innerHTML = `<h3 style="margin-top:0;">Live Market Trading</h3><p style="color:var(--muted); font-size:0.88rem;">Prices fluctuate every 3 seconds. Buy low and sell high!</p>`;
+  STOCKS.forEach(st => {
+    const owned = state.stocks[st.sym] || 0;
+    const row = document.createElement("div");
+    row.className = "stock-row";
+    row.innerHTML = `
+      <div>
+        <strong>${st.sym} — ${st.name}</strong>
+        <div style="font-size:0.85rem; color:var(--muted);">Price: <strong style="color:var(--gold);">${fmt(st.price)}</strong> | Shares Owned: <strong>${owned}</strong> (${fmt(owned * st.price)})</div>
+      </div>
+      <div class="stock-btns">
+        <button class="btn-buy" ${state.cash < st.price ? "disabled" : ""} data-sbuy="${st.sym}">Buy 1</button>
+        <button class="btn-sell" ${owned <= 0 ? "disabled" : ""} data-ssell="${st.sym}">Sell 1</button>
+      </div>
+    `;
+    container.appendChild(row);
+  });
+
+  container.querySelectorAll("[data-sbuy]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const st = STOCKS.find(s => s.sym === btn.dataset.sbuy);
+      if (state.cash >= st.price) {
+        state.cash -= st.price;
+        state.stocks[st.sym] = (state.stocks[st.sym] || 0) + 1;
+        render();
+      }
+    });
+  });
+
+  container.querySelectorAll("[data-ssell]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const st = STOCKS.find(s => s.sym === btn.dataset.ssell);
+      if ((state.stocks[st.sym] || 0) > 0) {
+        state.stocks[st.sym]--;
+        state.cash += st.price;
+        render();
+      }
+    });
+  });
+}
+
+function render() {
+  const rankIdx = getCurrentRankIndex();
+  const rank = SOCIAL_RANKS[rankIdx];
+  const nextRank = SOCIAL_RANKS[rankIdx + 1];
+
+  document.getElementById("statusBadge").textContent = rank.name;
+  document.getElementById("cashDisplay").textContent = fmt(state.cash);
+  document.getElementById("ppsDisplay").textContent = fmt(getPassiveIncome()) + " / sec";
+  document.getElementById("lifetimeDisplay").textContent = fmt(state.lifetime);
+
+  const clickVal = getClickValue();
+  const clickCost = getClickUpgradeCost();
+  document.getElementById("hustleBtn").textContent = `Work & Hustle (+${fmt(clickVal)})`;
+  document.getElementById("clickValDisplay").textContent = fmt(clickVal);
+  const upgBtn = document.getElementById("upgradeClickBtn");
+  upgBtn.textContent = `Upgrade Tools (${fmt(clickCost)})`;
+  upgBtn.disabled = state.cash < clickCost;
+
+  document.getElementById("rankPerkDesc").textContent = "Status Perk: " + rank.perk;
+  if (nextRank) {
+    document.getElementById("nextRankLabel").textContent = `Next: ${nextRank.name} (${fmt(nextRank.minWealth)})`;
+    const span = nextRank.minWealth - rank.minWealth;
+    const pct = Math.min(100, Math.max(0, ((state.lifetime - rank.minWealth) / span) * 100));
+    document.getElementById("rankProgressFill").style.width = pct + "%";
+  } else {
+    document.getElementById("nextRankLabel").textContent = "Maximum Status Achieved!";
+    document.getElementById("rankProgressFill").style.width = "100%";
+  }
+
+  renderVentures();
+  renderLadder();
+  renderStocks();
+}
+
+loadSave();
+render();
+
+setInterval(() => {
+  const pps = getPassiveIncome();
+  if (pps > 0) {
+    addCash(pps / 4);
+    render();
+  }
+}, 250);
+
+setInterval(() => {
+  STOCKS.forEach(st => {
+    const change = 1 + (Math.random() * 0.24 - 0.12);
+    st.price = Math.max(25, Math.round(st.price * change));
+  });
+  saveGame();
+  render();
+}, 3000);
+</script>
+</body>
+</html>
